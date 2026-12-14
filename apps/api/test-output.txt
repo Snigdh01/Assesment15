@@ -1,0 +1,82 @@
+﻿
+> @supplysphere/api@1.0.0 test
+> vitest run --reporter=verbose
+
+node.exe :  DEPRECATED  `test.poolOptions` was removed in Vitest 4. All previous `poolOptions` are now top-level 
+options. Please, refer to the migration guide: https://v4.vitest.dev/guide/migration#pool-rework
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( DEPRECATED  `t...ion#pool-rework:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+ RUN  v5.1.2 C:/Users/KIIT/Downloads/Assesment11/SupplySphere/apps/api
+
+ Γ£ô src/__tests__/api.test.ts > authentication and authorization > signs in a seeded user, exposes the profile and rejects a bad password 402ms
+ Γ£ô src/__tests__/api.test.ts > authentication and authorization > validates login input and rejects unauthenticated access 294ms
+ Γ£ô src/__tests__/api.test.ts > authentication and authorization > prevents a supplier from creating suppliers and scopes its purchase orders 358ms
+ Γ£ô src/__tests__/api.test.ts > authentication and authorization > rejects a warehouse operator creating a purchase order 377ms
+ Γ£ô src/__tests__/api.test.ts > purchase orders and approvals > computes totals server-side and enforces approval limits 441ms
+ Γ£ô src/__tests__/api.test.ts > purchase orders and approvals > rejects a purchase order line for an unknown item 421ms
+ Γ£ô src/__tests__/api.test.ts > goods receipt idempotency and inventory > posts a receipt once and replays the same idempotency key safely 413ms
+ Γ£ô src/__tests__/api.test.ts > goods receipt idempotency and inventory > rejects over-receipt against the outstanding purchase quantity 411ms
+ Γ£ô src/__tests__/api.test.ts > goods receipt idempotency and inventory > computes on-hand, reserved and available balances 425ms
+ Γ£ô src/__tests__/api.test.ts > capstone ΓÇö scarce material cannot be over-allocated > reserves the first work order and rejects the second without a partial reservation 518ms
+ Γ£ô src/__tests__/api.test.ts > production, quality and dispatch lifecycle > moves a work order from reservation to quality release and dispatch with ledger traceability 722ms
+ Γ£ô src/__tests__/api.test.ts > production, quality and dispatch lifecycle > rejects production output that exceeds the plan 505ms
+ Γ£ô src/__tests__/api.test.ts > production, quality and dispatch lifecycle > scraps a failed batch and prevents dispatch 557ms
+ Γ£ô src/__tests__/api.test.ts > BOM integrity > rejects a BOM that contains its own output item or duplicate components 470ms
+ Γ£ô src/__tests__/api.test.ts > BOM integrity > explains component availability for a requested BOM quantity 422ms
+stderr | src/__tests__/api.test.ts > integrations, audit and operational guardrails > rejects an unsigned webhook and 
+deduplicates a valid event
+{"level":"error","msg":"unhandled_error","requestId":"req_mxmwfjdo_vuswhy","error":"7 values for 6 
+columns","stack":"Error: 7 values for 6 columns\n    at 
+C:/Users/KIIT/Downloads/Assesment11/SupplySphere/apps/api/src/routes/webhooks.ts:46:8\n    at 
+C:/Users/KIIT/Downloads/Assesment11/SupplySphere/apps/api/src/lib/http.ts:16:21\n    at Layer.handle [as 
+handle_request] (C:\\Users\\KIIT\\Downloads\\Assesment11\\SupplySphere\\apps\\api\\node_modules\\express\\lib\\router\\
+layer.js:95:5)\n    at next (C:\\Users\\KIIT\\Downloads\\Assesment11\\SupplySphere\\apps\\api\\node_modules\\express\\l
+ib\\router\\route.js:149:13)\n    at Route.dispatch (C:\\Users\\KIIT\\Downloads\\Assesment11\\SupplySphere\\apps\\api\\
+node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (C:\\Users\\KIIT\\Download
+s\\Assesment11\\SupplySphere\\apps\\api\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Users\\KIIT\\Do
+wnloads\\Assesment11\\SupplySphere\\apps\\api\\node_modules\\express\\lib\\router\\index.js:284:15\n    at 
+router.process_params (C:\\Users\\KIIT\\Downloads\\Assesment11\\SupplySphere\\apps\\api\\node_modules\\express\\lib\\ro
+uter\\index.js:346:12)\n    at next (C:\\Users\\KIIT\\Downloads\\Assesment11\\SupplySphere\\apps\\api\\node_modules\\ex
+press\\lib\\router\\index.js:280:10)\n    at router.handle (C:\\Users\\KIIT\\Downloads\\Assesment11\\SupplySphere\\apps
+\\api\\node_modules\\express\\lib\\router\\index.js:175:3)"}
+
+ ├ù src/__tests__/api.test.ts > integrations, audit and operational guardrails > rejects an unsigned webhook and deduplicates a valid event 400ms
+   ΓåÆ expected 500 to be 201 // Object.is equality
+ Γ£ô src/__tests__/api.test.ts > integrations, audit and operational guardrails > rolls back a CSV import containing an invalid row 478ms
+ Γ£ô src/__tests__/api.test.ts > integrations, audit and operational guardrails > resolves a barcode scan and writes an audit-trail entry 467ms
+ Γ£ô src/__tests__/api.test.ts > integrations, audit and operational guardrails > serves the dashboard, OpenAPI document and readiness checks 438ms
+ Γ£ô src/__tests__/api.test.ts > integrations, audit and operational guardrails > blocks a supplier from concurrency-sensitive warehouse operations 428ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/__tests__/api.test.ts > integrations, audit and operational guardrails > rejects an unsigned webhook and 
+deduplicates a valid event
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ Γ¥» src/__tests__/api.test.ts:390:27
+    388|       .set("x-supplysphere-signature", signature)
+    389|       .send(payload);
+    390|     expect(signed.status).toBe(201);
+       |                           ^
+    391|     expect(signed.body.data.duplicate).toBe(false);
+    392|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/1]ΓÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  12:05:48
+   Duration  9.48s (tests 96%, import 3%, transform 1%)
+

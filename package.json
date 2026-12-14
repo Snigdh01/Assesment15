@@ -1,0 +1,22 @@
+{
+  "name": "supplysphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SupplySphere — procurement, warehouse, production planning and quality management platform",
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:py": "python -m uvicorn main:app --app-dir services/planning-analytics --port 8001 --reload",
+    "seed": "npm --prefix apps/api run seed",
+    "test:api": "npm --prefix apps/api test",
+    "test:web": "npm --prefix apps/web test",
+    "test:py": "python -m pytest services/planning-analytics",
+    "test": "npm run test:api && npm run test:web && npm run test:py",
+    "test:e2e": "npx playwright test",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "deliverables": "python scripts/generate_deliverables.py"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

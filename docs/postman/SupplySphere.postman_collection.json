@@ -1,0 +1,380 @@
+{
+  "info": {
+    "name": "SupplySphere API",
+    "description": "Procurement, warehouse, production, quality and dispatch API. Sign in first; the login request stores accessToken and refreshToken as collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "poId", "value": "" },
+    { "key": "poLineId", "value": "" },
+    { "key": "workOrderId", "value": "" },
+    { "key": "inspectionId", "value": "" },
+    { "key": "dispatchId", "value": "" },
+    { "key": "idempotencyKey", "value": "{{$guid}}" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "01 · Authentication",
+      "item": [
+        {
+          "name": "Login (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', body.data.tokens.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', body.data.tokens.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@supplysphere.test\",\n  \"password\": \"Admin@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Current profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Suppliers & catalog",
+      "item": [
+        {
+          "name": "List suppliers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/suppliers?status=active" }
+        },
+        {
+          "name": "Supplier detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/suppliers/sup_atlas" }
+        },
+        {
+          "name": "Create supplier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/suppliers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUP-NEW-01\",\n  \"name\": \"Kaveri Precision\",\n  \"category\": \"Machining\",\n  \"email\": \"sales@kaveri.example\",\n  \"phone\": \"+91 80 4000 1000\",\n  \"city\": \"Bengaluru\",\n  \"leadTimeDays\": 12,\n  \"paymentTerms\": \"NET30\",\n  \"rating\": 4.4\n}"
+            }
+          }
+        },
+        {
+          "name": "List items",
+          "request": { "method": "GET", "url": "{{baseUrl}}/items" }
+        },
+        {
+          "name": "List warehouses",
+          "request": { "method": "GET", "url": "{{baseUrl}}/warehouses" }
+        }
+      ]
+    },
+    {
+      "name": "03 · Purchase orders",
+      "item": [
+        {
+          "name": "List purchase orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/purchase-orders" }
+        },
+        {
+          "name": "Create purchase order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data) {",
+                  "  pm.collectionVariables.set('poId', body.data.id);",
+                  "  if (body.data.lines && body.data.lines[0]) pm.collectionVariables.set('poLineId', body.data.lines[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/purchase-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": \"sup_atlas\",\n  \"warehouseId\": \"wh_rm_pune\",\n  \"expectedDate\": \"2026-12-30\",\n  \"notes\": \"Postman demo order\",\n  \"lines\": [\n    { \"itemId\": \"it_steel\", \"quantity\": 500, \"unitPriceCents\": 4250, \"taxRate\": 0.18 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Submit for approval",
+          "request": { "method": "POST", "url": "{{baseUrl}}/purchase-orders/{{poId}}/submit" }
+        },
+        {
+          "name": "Approve (finance/admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/purchase-orders/{{poId}}/approve",
+            "body": { "mode": "raw", "raw": "{ \"note\": \"Approved in Postman\" }" }
+          }
+        },
+        {
+          "name": "Send to supplier",
+          "request": { "method": "POST", "url": "{{baseUrl}}/purchase-orders/{{poId}}/send" }
+        }
+      ]
+    },
+    {
+      "name": "04 · Goods receipts (idempotent)",
+      "item": [
+        {
+          "name": "Post receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "url": "{{baseUrl}}/goods-receipts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"poId\": \"{{poId}}\",\n  \"warehouseId\": \"wh_rm_pune\",\n  \"notes\": \"Dock 2 · Postman\",\n  \"lines\": [\n    { \"poLineId\": \"{{poLineId}}\", \"quantity\": 100, \"acceptedQuantity\": 100, \"rejectedQuantity\": 0, \"batchCode\": \"STEEL-PM-01\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Replay receipt (same key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "url": "{{baseUrl}}/goods-receipts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"poId\": \"{{poId}}\",\n  \"warehouseId\": \"wh_rm_pune\",\n  \"notes\": \"Dock 2 · Postman\",\n  \"lines\": [\n    { \"poLineId\": \"{{poLineId}}\", \"quantity\": 100, \"acceptedQuantity\": 100, \"rejectedQuantity\": 0, \"batchCode\": \"STEEL-PM-01\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List receipts",
+          "request": { "method": "GET", "url": "{{baseUrl}}/goods-receipts" }
+        }
+      ]
+    },
+    {
+      "name": "05 · Inventory",
+      "item": [
+        {
+          "name": "Balances",
+          "request": { "method": "GET", "url": "{{baseUrl}}/inventory/balances" }
+        },
+        {
+          "name": "Released batches",
+          "request": { "method": "GET", "url": "{{baseUrl}}/inventory/batches?status=released" }
+        },
+        {
+          "name": "Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/inventory/summary" }
+        },
+        {
+          "name": "Ledger",
+          "request": { "method": "GET", "url": "{{baseUrl}}/inventory/ledger?pageSize=20" }
+        },
+        {
+          "name": "Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/inventory/adjustments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"it_steel\",\n  \"warehouseId\": \"wh_rm_pune\",\n  \"quantity\": -5,\n  \"reason\": \"Cycle count variance\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · BOM & work orders",
+      "item": [
+        {
+          "name": "List BOMs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/boms" }
+        },
+        {
+          "name": "Create work order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data) pm.collectionVariables.set('workOrderId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/work-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bomVersionId\": \"bomv_pump_1\",\n  \"quantityPlanned\": 10,\n  \"warehouseId\": \"wh_fg_pune\",\n  \"componentWarehouseId\": \"wh_rm_pune\",\n  \"priority\": \"high\",\n  \"plannedStart\": \"2026-12-16\",\n  \"plannedEnd\": \"2026-12-18\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reserve materials (atomic)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/work-orders/{{workOrderId}}/reserve" }
+        },
+        {
+          "name": "Release",
+          "request": { "method": "POST", "url": "{{baseUrl}}/work-orders/{{workOrderId}}/release" }
+        },
+        {
+          "name": "Consume",
+          "request": { "method": "POST", "url": "{{baseUrl}}/work-orders/{{workOrderId}}/consume" }
+        },
+        {
+          "name": "Output batch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/work-orders/{{workOrderId}}/output",
+            "body": { "mode": "raw", "raw": "{ \"quantity\": 10 }" }
+          }
+        },
+        {
+          "name": "Traceability",
+          "request": { "method": "GET", "url": "{{baseUrl}}/work-orders/{{workOrderId}}/traceability" }
+        }
+      ]
+    },
+    {
+      "name": "07 · Quality & dispatch",
+      "item": [
+        {
+          "name": "Inspection queue",
+          "request": { "method": "GET", "url": "{{baseUrl}}/quality-inspections" }
+        },
+        {
+          "name": "Decide inspection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/quality-inspections/{{inspectionId}}/decide",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"decision\": \"passed\", \"sampleSize\": 10, \"defects\": 0, \"notes\": \"Visual and dimensional OK\" }"
+            }
+          }
+        },
+        {
+          "name": "Create dispatch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data) pm.collectionVariables.set('dispatchId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/dispatch-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warehouseId\": \"wh_fg_pune\",\n  \"customerName\": \"Bharat Process Systems\",\n  \"destination\": \"Surat, Gujarat\",\n  \"lines\": [ { \"batchId\": \"REPLACE_WITH_RELEASED_BATCH\", \"quantity\": 5, \"unitPriceCents\": 125000 } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Dispatch (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/dispatch-orders/{{dispatchId}}/dispatch",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"carrier\": \"BlueDart Surface\", \"trackingNumber\": \"BD-778812\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Analytics, audit & admin",
+      "item": [
+        { "name": "Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Operations analytics", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/operations" } },
+        { "name": "MRP plan", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/mrp" } },
+        { "name": "Audit trail", "request": { "method": "GET", "url": "{{baseUrl}}/audit-logs?pageSize=20" } },
+        { "name": "Integration events", "request": { "method": "GET", "url": "{{baseUrl}}/integrations/events" } },
+        { "name": "Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } }
+      ]
+    },
+    {
+      "name": "09 · Integrations",
+      "item": [
+        {
+          "name": "CSV export (inventory)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/integrations/export?entity=inventory" }
+        },
+        {
+          "name": "Barcode scan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/integrations/scan",
+            "body": { "mode": "raw", "raw": "{ \"code\": \"BATCH-PUMP-0001\", \"scanType\": \"production_output\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Documentation",
+      "item": [
+        { "name": "OpenAPI JSON", "request": { "method": "GET", "url": "http://localhost:4000/api/openapi.json" } },
+        { "name": "Health", "request": { "method": "GET", "url": "http://localhost:4000/health" } },
+        { "name": "Readiness", "request": { "method": "GET", "url": "http://localhost:4000/ready" } }
+      ]
+    }
+  ]
+}

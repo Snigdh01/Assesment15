@@ -1,0 +1,17 @@
+export { default as authRoutes } from "./auth.js";
+export { default as supplierRoutes } from "./suppliers.js";
+export { default as purchaseOrderRoutes } from "./purchaseOrders.js";
+export { default as receiptRoutes } from "./receipts.js";
+export { default as inventoryRoutes } from "./inventory.js";
+export { default as catalogRoutes } from "./catalog.js";
+export { default as bomRoutes } from "./boms.js";
+export { default as workOrderRoutes } from "./workOrders.js";
+export { default as qualityRoutes } from "./quality.js";
+export { default as dispatchRoutes } from "./dispatch.js";
+export { default as analyticsRoutes } from "./analytics.js";
+export { default as dashboardRoutes } from "./dashboard.js";
+export { default as auditRoutes } from "./audit.js";
+export { default as integrationRoutes } from "./integrations.js";
+export { default as adminRoutes } from "./admin.js";
+export { default as webhookRoutes } from "./webhooks.js";
+export { default as docsRoutes } from "./docs.js";

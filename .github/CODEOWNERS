@@ -1,0 +1,10 @@
+# Default owners for every path in SupplySphere.
+*                         @supplysphere/platform
+
+# Sensitive surfaces need an extra pair of eyes.
+/apps/api/src/auth*       @supplysphere/security @supplysphere/platform
+/apps/api/src/middleware  @supplysphere/security
+/apps/api/src/services    @supplysphere/backend
+/database/postgres        @supplysphere/data
+/.github/workflows        @supplysphere/platform @supplysphere/security
+/deploy                   @supplysphere/platform
